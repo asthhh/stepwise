@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StepWise: calm, doable steps for every assignment</title>
+  <meta name="description" content="StepWise turns an overwhelming assignment into small, calm steps, built for students with ADHD, dyslexia and other learning differences. Works fully in your browser.">
+  <meta name="theme-color" content="#1f6f78">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
+  <div id="ruler" class="ruler" aria-hidden="true" hidden></div>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect x="4" y="30" width="12" height="12" rx="3"/><rect x="18" y="20" width="12" height="22" rx="3"/><rect x="32" y="8" width="12" height="34" rx="3"/>
+      </svg>
+      <div>
+        <p class="name">StepWise</p>
+        <p class="tagline" data-i18n="tagline">Turn an overwhelming assignment into calm, doable steps.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language / Язык / Тіл">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang="ru" aria-pressed="false" lang="ru">RU</button>
+        <button type="button" data-lang="kk" aria-pressed="false" lang="kk">ҚАЗ</button>
+      </div>
+      <button type="button" class="btn ghost" id="open-settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span data-i18n="comfort">Reading &amp; comfort</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- 1. INPUT -->
+    <section id="input-view" class="card input-card" aria-labelledby="input-title">
+      <h1 id="input-title" data-i18n="inputTitle">What did your teacher ask you to do?</h1>
+      <p class="hint" id="input-hint" data-i18n="inputHint">Paste the assignment, a message from your teacher, or type it in your own words. Nothing leaves your device.</p>
+      <label class="sr-only" for="task-text" data-i18n="inputLabel">Assignment text</label>
+      <textarea id="task-text" rows="6" aria-describedby="input-hint task-error" data-i18n-placeholder="placeholder"></textarea>
+      <p id="task-error" class="error" role="alert" hidden></p>
+      <div class="row">
+        <button type="button" class="btn primary" id="make-steps" data-i18n="makeSteps">Make my steps</button>
+        <button type="button" class="btn" id="try-example" data-i18n="example">Try an example</button>
+        <button type="button" class="btn ghost" id="listen-input" data-i18n="listen">Read it to me</button>
+      </div>
+    </section>
+
+    <!-- 2. PLAN -->
+    <section id="plan-view" aria-labelledby="plan-title" hidden>
+      <div class="plan-head">
+        <div>
+          <h2 id="plan-title" data-i18n="yourPlan">Your plan</h2>
+          <p class="chips" id="plan-summary"></p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" id="start-focus" data-i18n="focus">Focus on one step</button>
+          <button type="button" class="btn" id="print-plan" data-i18n="print">Print my checklist</button>
+          <button type="button" class="btn ghost" id="clear-plan" data-i18n="clear">Start over</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress" role="progressbar" id="progress" aria-labelledby="progress-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="bar" id="progress-bar"></span>
+        </div>
+        <p class="progress-text" id="progress-text"></p>
+      </div>
+
+      <div class="boxes">
+        <aside class="box" id="needs-box" hidden>
+          <h3 data-i18n="youNeed">What you need</h3>
+          <ul id="needs-list"></ul>
+        </aside>
+        <aside class="box" id="context-box" hidden>
+          <h3 data-i18n="context">Good to know</h3>
+          <ul id="context-list"></ul>
+        </aside>
+      </div>
+
+      <ol class="steps" id="steps"></ol>
+      <button type="button" class="btn ghost add" id="add-step" data-i18n="addStep">Add a step</button>
+      <p class="celebrate" id="all-done" hidden></p>
+    </section>
+
+    <!-- 3. FOCUS -->
+    <section id="focus-view" class="focus" aria-labelledby="focus-step-text" hidden>
+      <div class="focus-inner">
+        <p class="focus-count" id="focus-count"></p>
+        <h1 class="focus-text" id="focus-step-text"></h1>
+        <ul class="focus-notes" id="focus-notes"></ul>
+
+        <div class="timer" role="group" aria-labelledby="timer-label">
+          <p class="sr-only" id="timer-label" data-i18n="timerLabel">Focus timer</p>
+          <svg viewBox="0 0 120 120" class="ring" aria-hidden="true" focusable="false">
+            <circle cx="60" cy="60" r="52" class="track"/>
+            <circle cx="60" cy="60" r="52" class="fill" id="ring-fill"/>
+          </svg>
+          <p class="time" id="timer-time" aria-live="off">10:00</p>
+          <div class="timer-buttons">
+            <button type="button" class="btn" id="timer-toggle" data-i18n="start">Start</button>
+            <button type="button" class="btn ghost" id="timer-reset" data-i18n="reset">Reset timer</button>
+          </div>
+          <p class="timer-msg" id="timer-msg" role="status"></p>
+        </div>
+
+        <div class="row center">
+          <button type="button" class="btn primary big" id="focus-done" data-i18n="done">Done</button>
+          <button type="button" class="btn" id="focus-stuck" data-i18n="stuck">I'm stuck</button>
+          <button type="button" class="btn" id="focus-break" data-i18n="breakBtn">Take a 2-minute break</button>
+        </div>
+        <div id="focus-tiny" class="tiny" hidden></div>
+        <p class="next-up" id="next-up"></p>
+        <button type="button" class="btn ghost" id="focus-back" data-i18n="back">Back to my list</button>
+      </div>
+
+      <div class="break" id="break-view" hidden>
+        <h1 data-i18n="breakTitle">Break time</h1>
+        <div class="breath" aria-hidden="true"></div>
+        <p data-i18n="breathe">Breathe in… and out…</p>
+        <p class="time" id="break-time">2:00</p>
+        <button type="button" class="btn primary" id="break-end" data-i18n="endBreak">I'm ready</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" data-i18n="footer">StepWise works fully in your browser. No sign-up, no tracking, no data sent anywhere.</footer>
+
+  <!-- SETTINGS -->
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" class="settings-form">
+      <div class="settings-head">
+        <h2 id="settings-title" data-i18n="settings.title">Reading &amp; comfort</h2>
+        <button class="btn ghost" value="close" data-i18n="settings.close">Close</button>
+      </div>
+
+      <fieldset>
+        <legend data-i18n="settings.font">Font</legend>
+        <label class="opt"><input type="radio" name="font" value="system"> <span data-i18n="settings.fontSystem">Default</span></label>
+        <label class="opt"><input type="radio" name="font" value="atkinson"> <span class="f-atkinson" data-i18n="settings.fontAtkinson">Atkinson Hyperlegible</span></label>
+        <label class="opt"><input type="radio" name="font" value="dyslexic"> <span class="f-dyslexic" data-i18n="settings.fontDyslexic">OpenDyslexic</span></label>
+        <label class="opt"><input type="radio" name="font" value="verdana"> <span class="f-verdana" data-i18n="settings.fontVerdana">Wide sans</span></label>
+        <p class="hint small" data-i18n="settings.fontNote"></p>
+      </fieldset>
+
+      <div class="sliders">
+        <label><span data-i18n="settings.size">Text size</span> <output id="size-out"></output>
+          <input type="range" name="size" min="16" max="28" step="1"></label>
+        <label><span data-i18n="settings.line">Line spacing</span> <output id="line-out"></output>
+          <input type="range" name="line" min="1.3" max="2.4" step="0.1"></label>
+        <label><span data-i18n="settings.letter">Letter spacing</span> <output id="letter-out"></output>
+          <input type="range" name="letter" min="0" max="0.2" step="0.02"></label>
+        <label><span data-i18n="settings.word">Word spacing</span> <output id="word-out"></output>
+          <input type="range" name="word" min="0" max="0.5" step="0.05"></label>
+      </div>
+
+      <fieldset>
+        <legend data-i18n="settings.theme">Background</legend>
+        <div class="swatches">
+          <label class="swatch s-light"><input type="radio" name="theme" value="light"><span data-i18n="settings.themes.light">White</span></label>
+          <label class="swatch s-cream"><input type="radio" name="theme" value="cream"><span data-i18n="settings.themes.cream">Cream</span></label>
+          <label class="swatch s-blue"><input type="radio" name="theme" value="blue"><span data-i18n="settings.themes.blue">Soft blue</span></label>
+          <label class="swatch s-green"><input type="radio" name="theme" value="green"><span data-i18n="settings.themes.green">Soft green</span></label>
+          <label class="swatch s-dark"><input type="radio" name="theme" value="dark"><span data-i18n="settings.themes.dark">Dark</span></label>
+        </div>
+      </fieldset>
+
+      <div class="toggles">
+        <label class="opt"><input type="checkbox" name="ruler"> <span data-i18n="settings.ruler">Reading ruler</span></label>
+        <label class="opt"><input type="checkbox" name="boldStarts"> <span data-i18n="settings.boldStarts">Bold the action word</span></label>
+        <label class="opt"><input type="checkbox" name="motion"> <span data-i18n="settings.motion">Reduce motion</span></label>
+        <label class="opt"><input type="checkbox" name="contrast"> <span data-i18n="settings.contrast">High contrast</span></label>
+      </div>
+
+      <div class="sliders">
+        <label><span data-i18n="settings.speech">Read-aloud speed</span> <output id="rate-out"></output>
+          <input type="range" name="rate" min="0.6" max="1.4" step="0.1"></label>
+        <label><span data-i18n="settings.voice">Voice</span>
+          <select name="voice" id="voice-select"></select></label>
+      </div>
+
+      <p class="hint small" data-i18n="settings.privacy">Your settings and plan are saved only in this browser.</p>
+      <button type="button" class="btn ghost" id="reset-settings" data-i18n="settings.resetAll">Reset to defaults</button>
+    </form>
+  </dialog>
+
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
